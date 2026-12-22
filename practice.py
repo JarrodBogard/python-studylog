@@ -11,10 +11,10 @@ def average(nums: list[float]) -> float:
 
 result: float = average([1, 7, 3, 4, 10, 17, 23, 40])
 result2: float = average([1, -1])
-# result3: float = average([])
+result3: float = average([])
 print(f"The average is {result}")
 print(f"The average is {result2}")
-# print(f"The average is {result3}")
+print(f"The average is {result3}")
 
 # def percentage(part: float, whole: float) -> float:
 #   """Return what percentage 'part' is of 'whole'."""
