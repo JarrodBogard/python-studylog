@@ -67,6 +67,25 @@ def longest_session(minutes_list: Sequence[int]) -> int:
     return max(minutes_list)
 
 
+def count_deep_work(sessions: Sequence[Session]) -> int:
+    """Return how many sessions count as deep work."""
+    deep_sessions: list[Session] = [
+        session
+        for session in sessions
+        if is_deep_work(session["minutes"], session["focus"])
+    ]
+    return len(deep_sessions)
+
+
+def total_minutes_by_topic(sessions: Sequence[Session]) -> dict[str, int]:
+    """Return the total minutes for each topic."""
+    totals: dict[str, int] = {}
+
+    for session in sessions:
+        totals[session["topic"]] = totals.get(session["topic"], 0) + session["minutes"]
+    return totals
+
+
 def main() -> None:
     """Collect study sessions from the user and print summary stats."""
     number_of_sessions: int = int(input("How many study sessions did you have? "))
@@ -79,17 +98,9 @@ def main() -> None:
     for session_number in range(1, number_of_sessions + 1):
         sessions.append(log_session(session_number))
 
-    minutes_list: list[int] = []
-    deep_work_sessions: int = 0
-    minutes_by_topic: dict[str, int] = {}
-
-    for session in sessions:
-        minutes_list.append(session["minutes"])
-        if is_deep_work(session["minutes"], session["focus"]):
-            deep_work_sessions += 1
-        minutes_by_topic[session["topic"]] = (
-            minutes_by_topic.get(session["topic"], 0) + session["minutes"]
-        )
+    minutes_list: list[int] = [session["minutes"] for session in sessions]
+    deep_work_sessions: int = count_deep_work(sessions)
+    minutes_by_topic: dict[str, int] = total_minutes_by_topic(sessions)
 
     total_minutes: int = sum(minutes_list)
     average_minutes: float = average(minutes_list)
