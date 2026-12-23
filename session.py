@@ -1,4 +1,11 @@
 from collections.abc import Sequence
+from typing import TypedDict
+
+
+class Session(TypedDict):
+    topic: str
+    minutes: int
+    focus: int
 
 
 def minutes_to_hours(minutes: int) -> float:
@@ -28,24 +35,21 @@ def is_deep_work(minutes: int, focus: int) -> bool:
     return minutes >= 60 and focus >= 4
 
 
-def log_session() -> None:
-    """Ask for one study session's details and print a summary of it."""
-    topic: str = input("What topic did you study? ")
+def log_session(session_number: int) -> Session:
+    """Ask for one study session's details and return a Session object with those details."""
+    topic: str = input(f"What topic did you study in session {session_number}? ")
 
-    minutes_input: str = input("How many minutes did you study? ")
+    minutes_input: str = input(
+        f"How many minutes did you study in session {session_number}? "
+    )
     minutes_studied: int = int(minutes_input)
 
-    hours_studied: float = minutes_to_hours(minutes_studied)
-    focus_input: str = input("How would you rate your focus? (1 to 5): ")
+    focus_input: str = input(
+        f"How would you rate your focus in session {session_number}? (1 to 5): "
+    )
     focus: int = int(focus_input)
 
-    focus_level: str = focus_label(focus)
-
-    was_deep_work: bool = is_deep_work(minutes_studied, focus)
-
-    print(
-        f"Logged {minutes_studied} min of {topic} ({round(hours_studied, 2)} hours). Focus: {focus}/5 ({focus_level}). Deep work: {was_deep_work}."
-    )
+    return {"topic": topic, "minutes": minutes_studied, "focus": focus}
 
 
 def average(nums: Sequence[float]) -> float:
@@ -64,22 +68,45 @@ def longest_session(minutes_list: Sequence[int]) -> int:
 
 
 def main() -> None:
+    """Collect study sessions from the user and print summary stats."""
     number_of_sessions: int = int(input("How many study sessions did you have? "))
 
+    if number_of_sessions < 1:
+        print("No sessions to log.")
+        return
+
+    sessions: list[Session] = []
+    for session_number in range(1, number_of_sessions + 1):
+        sessions.append(log_session(session_number))
+
     minutes_list: list[int] = []
+    deep_work_sessions: int = 0
+    minutes_by_topic: dict[str, int] = {}
 
-    for i in range(number_of_sessions):
-        minutes: int = int(input(f"How many minutes for session {i + 1}? "))
-        minutes_list.append(minutes)
+    for session in sessions:
+        minutes_list.append(session["minutes"])
+        if is_deep_work(session["minutes"], session["focus"]):
+            deep_work_sessions += 1
+        minutes_by_topic[session["topic"]] = (
+            minutes_by_topic.get(session["topic"], 0) + session["minutes"]
+        )
 
-    total: int = sum(minutes_list)
+    total_minutes: int = sum(minutes_list)
     average_minutes: float = average(minutes_list)
-    total_hours: float = minutes_to_hours(total)
+    total_hours: float = minutes_to_hours(total_minutes)
     longest: int = longest_session(minutes_list)
 
+    session_word: str = "session" if number_of_sessions == 1 else "sessions"
+
     print(
-        f"Logged {number_of_sessions} sessions. Total: {total} min ({round(total_hours, 2)} hours). Average: {round(average_minutes, 2)} min. Longest: {longest} min."
+        f"Logged {number_of_sessions} {session_word}. Total: {total_minutes} min ({round(total_hours, 2)} hours). Average: {round(average_minutes, 2)} min. Longest: {longest} min."
     )
+
+    print(f"Deep work sessions: {deep_work_sessions}")
+
+    print("Minutes by topic:")
+    for topic, minutes in minutes_by_topic.items():
+        print(f"  {topic}: {minutes}")
 
 
 main()
