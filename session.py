@@ -86,17 +86,13 @@ def total_minutes_by_topic(sessions: Sequence[Session]) -> dict[str, int]:
     return totals
 
 
-def main() -> None:
-    """Collect study sessions from the user and print summary stats."""
-    number_of_sessions: int = int(input("How many study sessions did you have? "))
+def print_stats(sessions: Sequence[Session]) -> None:
+    """Print total, average, and longest minutes, deep-work count, and minutes per topic."""
+    session_count: int = len(sessions)
 
-    if number_of_sessions < 1:
-        print("No sessions to log.")
+    if session_count == 0:
+        print("No sessions logged yet.")
         return
-
-    sessions: list[Session] = []
-    for session_number in range(1, number_of_sessions + 1):
-        sessions.append(log_session(session_number))
 
     minutes_list: list[int] = [session["minutes"] for session in sessions]
     deep_work_sessions: int = count_deep_work(sessions)
@@ -107,10 +103,10 @@ def main() -> None:
     total_hours: float = minutes_to_hours(total_minutes)
     longest: int = longest_session(minutes_list)
 
-    session_word: str = "session" if number_of_sessions == 1 else "sessions"
+    session_word: str = "session" if session_count == 1 else "sessions"
 
     print(
-        f"Logged {number_of_sessions} {session_word}. Total: {total_minutes} min ({round(total_hours, 2)} hours). Average: {round(average_minutes, 2)} min. Longest: {longest} min."
+        f"Logged {session_count} {session_word}. Total: {total_minutes} min ({round(total_hours, 2)} hours). Average: {round(average_minutes, 2)} min. Longest: {longest} min."
     )
 
     print(f"Deep work sessions: {deep_work_sessions}")
@@ -118,6 +114,32 @@ def main() -> None:
     print("Minutes by topic:")
     for topic, minutes in minutes_by_topic.items():
         print(f"  {topic}: {minutes}")
+
+
+def main() -> None:
+    """Collect study sessions from the user and print summary stats."""
+
+    sessions: list[Session] = []
+
+    while True:
+        choice: str = input(
+            "StudyLog\n1. Log a session\n2. View Stats\n3. Quit\nChoose an option: "
+        ).strip()
+
+        print()
+
+        if choice == "1":
+            next_session_number: int = len(sessions) + 1
+            sessions.append(log_session(next_session_number))
+            print("Session logged.")
+        elif choice == "2":
+            print_stats(sessions)
+        elif choice == "3":
+            print("Goodbye.")
+            break
+        else:
+            print("Invalid choice. Enter 1, 2, or 3.")
+        print()
 
 
 main()
