@@ -164,7 +164,11 @@ def get_int(prompt: str, min_value: int, max_value: int) -> int:
 def main() -> None:
     """Collect study sessions from the user and print summary stats."""
 
-    sessions: list[Session] = load_sessions(SESSIONS_FILE)
+    try:
+        sessions = load_sessions(SESSIONS_FILE)
+    except json.JSONDecodeError:
+        print(f"{SESSIONS_FILE} is damaged. Fix or delete it, then restart StudyLog.")
+        return
 
     while True:
         choice: str = input(
