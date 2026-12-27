@@ -1,11 +1,28 @@
+import json
 from collections.abc import Sequence
+from pathlib import Path
 from typing import TypedDict
+
+SESSIONS_FILE = Path("sessions.json")
 
 
 class Session(TypedDict):
     topic: str
     minutes: int
     focus: int
+
+
+def save_sessions(sessions: Sequence[Session], path: Path) -> None:
+    """Write sessions to path as JSON, replacing any existing contents."""
+    path.write_text(json.dumps(sessions, indent=2), encoding="utf-8")
+
+
+def load_sessions(path: Path) -> list[Session]:
+    """Retrieves sessions stored in json, unless the path doesn't exist then it returns an empty list"""
+    if not path.exists():
+        return []
+
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def minutes_to_hours(minutes: int) -> float:
@@ -147,7 +164,7 @@ def get_int(prompt: str, min_value: int, max_value: int) -> int:
 def main() -> None:
     """Collect study sessions from the user and print summary stats."""
 
-    sessions: list[Session] = []
+    sessions: list[Session] = load_sessions(SESSIONS_FILE)
 
     while True:
         choice: str = input(
@@ -159,6 +176,7 @@ def main() -> None:
         if choice == "1":
             next_session_number: int = len(sessions) + 1
             sessions.append(log_session(next_session_number))
+            save_sessions(sessions, SESSIONS_FILE)
             print("Session logged.")
         elif choice == "2":
             print_stats(sessions)
