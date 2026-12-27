@@ -1,15 +1,46 @@
 import json
 from collections.abc import Sequence
+from enum import Enum
 from pathlib import Path
-from typing import TypedDict
+from typing import Final, TypedDict
 
-SESSIONS_FILE = Path("sessions.json")
+SESSIONS_FILE: Final = Path("sessions.json")
+
+MIN_MINUTES: Final = 1
+MAX_MINUTES: Final = 1440
+MIN_FOCUS: Final = 1
+MAX_FOCUS: Final = 5
+DEEP_WORK_MINUTES: Final = 60
+DEEP_WORK_FOCUS: Final = 4
+
+
+class MenuChoice(Enum):
+    LOG = "1"
+    STATS = "2"
+    QUIT = "3"
 
 
 class Session(TypedDict):
     topic: str
     minutes: int
     focus: int
+
+
+def get_menu_choice(prompt: str) -> MenuChoice:
+    """Ask until the user picks a valid menu option, then return it as a MenuChoice."""
+
+    if not prompt:
+        raise ValueError("A valid prompt must be provided.")
+    while True:
+        raw: str = input(prompt).strip()
+        try:
+            choice: MenuChoice = MenuChoice(raw)
+        except ValueError:
+            print()
+            print(f"'{raw}' is not a valid option. Try again.")
+            print()
+        else:
+            return choice
 
 
 def save_sessions(sessions: Sequence[Session], path: Path) -> None:
@@ -35,8 +66,8 @@ def minutes_to_hours(minutes: int) -> float:
 
 def focus_label(focus: int) -> str:
     """Return 'low' (1-2), 'medium' (3), or 'high' (4-5) for a 1-5 focus rating."""
-    if not 1 <= focus <= 5:
-        raise ValueError("Focus level must be between 1 and 5.")
+    if not MIN_FOCUS <= focus <= MAX_FOCUS:
+        raise ValueError(f"Focus level must be between {MIN_FOCUS} and {MAX_FOCUS}.")
 
     if focus < 3:
         return "low"
@@ -48,8 +79,8 @@ def focus_label(focus: int) -> str:
 
 
 def is_deep_work(minutes: int, focus: int) -> bool:
-    """Return True if the session lasted at least 60 minutes with a focus of 4 or higher."""
-    return minutes >= 60 and focus >= 4
+    """Return True if the minutes and focus meet DEEP_WORK_MINUTES and DEEP_WORK_FOCUS."""
+    return minutes >= DEEP_WORK_MINUTES and focus >= DEEP_WORK_FOCUS
 
 
 def get_text(prompt: str) -> str:
@@ -69,11 +100,15 @@ def log_session(session_number: int) -> Session:
     topic: str = get_text(f"What topic did you study in session {session_number}? ")
 
     minutes_studied: int = get_int(
-        f"How many minutes did you study in session {session_number}? ", 1, 1440
+        f"How many minutes did you study in session {session_number}? ",
+        MIN_MINUTES,
+        MAX_MINUTES,
     )
 
     focus: int = get_int(
-        f"How would you rate your focus in session {session_number}? (1 to 5): ", 1, 5
+        f"How would you rate your focus in session {session_number}? ({MIN_FOCUS} to {MAX_FOCUS}): ",
+        MIN_FOCUS,
+        MAX_FOCUS,
     )
 
     return {"topic": topic, "minutes": minutes_studied, "focus": focus}
@@ -171,24 +206,23 @@ def main() -> None:
         return
 
     while True:
-        choice: str = input(
+        choice: MenuChoice = get_menu_choice(
             "StudyLog\n1. Log a session\n2. View Stats\n3. Quit\nChoose an option: "
-        ).strip()
+        )
 
         print()
 
-        if choice == "1":
+        if choice == MenuChoice.LOG:
             next_session_number: int = len(sessions) + 1
             sessions.append(log_session(next_session_number))
             save_sessions(sessions, SESSIONS_FILE)
             print("Session logged.")
-        elif choice == "2":
+        elif choice == MenuChoice.STATS:
             print_stats(sessions)
-        elif choice == "3":
+        elif choice == MenuChoice.QUIT:
             print("Goodbye.")
             break
-        else:
-            print("Invalid choice. Enter 1, 2, or 3.")
+
         print()
 
 
