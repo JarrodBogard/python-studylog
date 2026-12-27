@@ -18,7 +18,7 @@ def save_sessions(sessions: Sequence[Session], path: Path) -> None:
 
 
 def load_sessions(path: Path) -> list[Session]:
-    """Retrieves sessions stored in json, unless the path doesn't exist then it returns an empty list"""
+    """Load sessions from the JSON file at path, or return [] if the path doesn't exist."""
     if not path.exists():
         return []
 
