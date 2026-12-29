@@ -1,2 +1,3 @@
 .venv/
 sessions.json
+__pycache__/
