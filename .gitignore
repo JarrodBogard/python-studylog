@@ -1,3 +1,4 @@
 .venv/
 sessions.json
+books.json
 __pycache__/
